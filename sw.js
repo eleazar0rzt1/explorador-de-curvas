@@ -3,7 +3,7 @@
 // - Código y páginas: primero la red (siempre la versión más nueva) y, si no hay señal o tarda, la copia guardada.
 // - Imágenes: primero la copia guardada (no cambian) y se guardan conforme se van viendo.
 // - Nunca guarda llamadas a Supabase ni a otros sitios (la sincronización las maneja aparte).
-const VERSION = 'curvas-v1';
+const VERSION = 'curvas-v2';
 const NUCLEO = [
   './', 'index.html', 'manifest.json', 'icono.svg',
   'css/styles.css', 'css/curvas.css',
@@ -14,7 +14,7 @@ const NUCLEO = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(NUCLEO)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(NUCLEO.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -39,7 +39,8 @@ self.addEventListener('fetch', (e) => {
   }
   // Red primero (con límite de tiempo para señal débil en planta), copia guardada si falla
   e.respondWith(
-    conTiempo(fetch(req), 4000).then((r) => {
+    // no-cache: siempre pregunta al servidor (si no cambió, responde rápido con 304)
+    conTiempo(fetch(req, { cache: 'no-cache' }), 4000).then((r) => {
       if (r.ok) { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(req, copia)); }
       return r;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))),

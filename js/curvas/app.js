@@ -666,5 +666,14 @@ pintarTema();
 
 // ---------- Sin internet: service worker (solo en https o localhost) ----------
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Sin modo offline:', e.message));
+  // updateViaCache 'none': el navegador busca siempre un sw.js nuevo; al llegar una versión nueva la página se recarga sola
+  const habiaControl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch((e) => console.warn('Sin modo offline:', e.message));
+  let recargado = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!habiaControl || recargado) return; // primera instalación: no hace falta recargar
+    recargado = true;
+    toast('Hay una versión nueva: actualizando…');
+    setTimeout(() => location.reload(), 900);
+  });
 }
