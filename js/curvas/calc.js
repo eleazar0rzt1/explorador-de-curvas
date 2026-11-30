@@ -279,22 +279,30 @@ let quitarOyenteNube = null;
 
 export function vistaCalc(v, api) {
   raizCalc = v; apiCalc = api;
+  // Vista "lado a lado": formulario a la izquierda y diagramas apilados en una columna fija a la derecha
+  // (en celular no aplica: la pantalla es angosta y el diagrama va arriba)
+  const lado = st.diagLado && !st.diagOculto && !matchMedia('(max-width: 820px)').matches;
+  const proy = st.modo === 'medidas' ? '<div id="calcProy"></div>' : '';
+  const diag = `
+    <div class="calc-diag ${st.diagOculto ? 'oculto' : ''}">
+      <div class="calc-diag-bar"><b>Diagrama en vivo</b><span id="dgLeyenda"></span>
+        <button id="dgLado" class="ghost" title="${st.diagLado ? 'Diagramas arriba, a todo lo ancho' : 'Formulario a la izquierda y diagramas en una columna a la derecha'}">${st.diagLado ? '▭ Arriba' : '◧ Lado a lado'}</button>
+        <button id="dgGrande" class="ghost" title="${lado ? 'Columna de diagramas más ancha' : 'Planta a todo lo ancho'}">${st.diagGrande ? '⤡ Normal' : '⤢ Ampliar'}</button>
+        <button id="dgToggle" class="ghost">${st.diagOculto ? 'Mostrar ▾' : 'Ocultar ▴'}</button></div>
+      <div class="dg-capas" id="dgCapas"><span>Ver en el dibujo:</span>${CAPAS.map(([id, txt]) => `<button data-capa="${id}" class="${st.capas.includes(id) ? 'on' : ''}">${txt}</button>`).join('')}</div>
+      <div id="calcDiag" class="${st.diagGrande && !lado ? 'grande' : ''}"></div>
+    </div>`;
   v.innerHTML = `
     <div class="calc-modos">
       <button data-modo="medidas" class="${st.modo === 'medidas' ? 'on' : ''}">Medí una curva → ¿cuál es?</button>
       <button data-modo="curva" class="${st.modo === 'curva' ? 'on' : ''}">Tengo una curva → ¿qué debe medir?</button>
     </div>
-    ${st.modo === 'medidas' ? '<div id="calcProy"></div>' : ''}
-    <div class="calc-diag ${st.diagOculto ? 'oculto' : ''}">
-      <div class="calc-diag-bar"><b>Diagrama en vivo</b><span id="dgLeyenda"></span>
-        <button id="dgGrande" class="ghost" title="Planta a todo lo ancho">${st.diagGrande ? '⤡ Normal' : '⤢ Ampliar'}</button>
-        <button id="dgToggle" class="ghost">${st.diagOculto ? 'Mostrar ▾' : 'Ocultar ▴'}</button></div>
-      <div class="dg-capas" id="dgCapas"><span>Ver en el dibujo:</span>${CAPAS.map(([id, txt]) => `<button data-capa="${id}" class="${st.capas.includes(id) ? 'on' : ''}">${txt}</button>`).join('')}</div>
-      <div id="calcDiag" class="${st.diagGrande ? 'grande' : ''}"></div>
-    </div>
-    <div id="calcCuerpo"></div>`;
+    ${lado
+      ? `<div class="calc-split ${st.diagGrande ? 'ancha' : ''}"><div class="calc-split-izq">${proy}<div id="calcCuerpo"></div></div><div class="calc-split-der">${diag}</div></div>`
+      : `${proy}${diag}<div id="calcCuerpo"></div>`}`;
   v.querySelector('#dgToggle').onclick = () => { st.diagOculto = !st.diagOculto; guardarSt(); vistaCalc(v, api); };
   v.querySelector('#dgGrande').onclick = () => { st.diagGrande = !st.diagGrande; guardarSt(); vistaCalc(v, api); };
+  v.querySelector('#dgLado').onclick = () => { st.diagLado = !st.diagLado; guardarSt(); vistaCalc(v, api); };
   const capasEl = v.querySelector('#dgCapas');
   capasEl.onclick = (e) => {
     const b = e.target.closest('button[data-capa]'); if (!b) return;
