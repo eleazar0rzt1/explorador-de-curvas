@@ -1,6 +1,6 @@
-import { MARCAS } from './marcas.js';
-import { vistaCalc, abrirInversa } from './calc.js';
-import { factorDe, radioMinDe, anchoValido, anchoMaxPara } from './data-intralox.js';
+import { MARCAS } from './marcas.js?v=20261130005720';
+import { vistaCalc, abrirInversa } from './calc.js?v=20261130005720';
+import { factorDe, radioMinDe, anchoValido, anchoMaxPara } from './data-intralox.js?v=20261130005720';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

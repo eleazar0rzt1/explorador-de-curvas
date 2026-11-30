@@ -115,6 +115,9 @@ Las imágenes van en `assets/curvas/<marca>/`.
 El sitio es estático (HTML, CSS y JS, sin servidor): se publica en **https://curvas.eleazar.app** desde este repositorio.
 `server.js` solo sirve para usarlo en la computadora o en la red local.
 
+**Antes de publicar** correr `node tools/version.js`: pone una versión nueva en las direcciones del código
+(`app.js?v=…`) para que ni el navegador ni el CDN de Hostinger entreguen una copia vieja.
+
 No se suben al repositorio (ver `.gitignore`): los catálogos PDF de `catalogos/` (cientos de MB y con derechos de
 los fabricantes; la plataforma enlaza a los PDF originales en internet) ni la carpeta `chat/` con la conversación de trabajo.
 

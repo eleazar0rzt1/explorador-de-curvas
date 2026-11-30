@@ -1,10 +1,10 @@
 // Registro de marcas del explorador. Para agregar una marca: crea js/curvas/data-<marca>.js
 // con la misma forma que data-rexnord.js (o data-regina.js) e impórtala aquí.
-import rexnord from './data-rexnord.js';
-import regina from './data-regina.js';
-import movex from './data-movex.js';
-import systemplast from './data-systemplast.js';
-import intralox from './data-intralox.js';
+import rexnord from './data-rexnord.js?v=20261130005720';
+import regina from './data-regina.js?v=20261130005720';
+import movex from './data-movex.js?v=20261130005720';
+import systemplast from './data-systemplast.js?v=20261130005720';
+import intralox from './data-intralox.js?v=20261130005720';
 
 export const MARCAS = [
   { id: 'rexnord', nombre: 'Rexnord', data: rexnord },

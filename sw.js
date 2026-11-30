@@ -3,13 +3,13 @@
 // - Código y páginas: primero la red (siempre la versión más nueva) y, si no hay señal o tarda, la copia guardada.
 // - Imágenes: primero la copia guardada (no cambian) y se guardan conforme se van viendo.
 // - Nunca guarda llamadas a Supabase ni a otros sitios (la sincronización las maneja aparte).
-const VERSION = 'curvas-v2';
+const VERSION = 'curvas-20261130005720';
 const NUCLEO = [
   './', 'index.html', 'manifest.json', 'icono.svg',
-  'css/styles.css', 'css/curvas.css',
-  'js/curvas/app.js', 'js/curvas/calc.js', 'js/curvas/diagrama.js', 'js/curvas/marcas.js', 'js/curvas/proyectos.js',
-  'js/curvas/nube.js', 'js/curvas/nube-config.js',
-  'js/curvas/data-rexnord.js', 'js/curvas/data-regina.js', 'js/curvas/data-movex.js', 'js/curvas/data-systemplast.js', 'js/curvas/data-intralox.js',
+  'css/styles.css?v=20261130005720', 'css/curvas.css?v=20261130005720',
+  'js/curvas/app.js?v=20261130005720', 'js/curvas/calc.js?v=20261130005720', 'js/curvas/diagrama.js?v=20261130005720', 'js/curvas/marcas.js?v=20261130005720', 'js/curvas/proyectos.js?v=20261130005720',
+  'js/curvas/nube.js?v=20261130005720', 'js/curvas/nube-config.js?v=20261130005720',
+  'js/curvas/data-rexnord.js?v=20261130005720', 'js/curvas/data-regina.js?v=20261130005720', 'js/curvas/data-movex.js?v=20261130005720', 'js/curvas/data-systemplast.js?v=20261130005720', 'js/curvas/data-intralox.js?v=20261130005720',
   'assets/curvas/rexnord/seleccion-dibujo.jpg',
 ];
 
