@@ -1,0 +1,11 @@
+# Catálogos PDF: pesan cientos de MB y son material con derechos de los fabricantes.
+# La plataforma enlaza a los PDF originales en internet.
+catalogos/
+# Conversación de trabajo (privada)
+chat/
+# Configuración local de herramientas
+.claude/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

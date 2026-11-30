@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#161b22" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Curvas" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icono.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icono.svg" />
+  <title>Explorador de Curvas · Transportadores de tablillas y bandas modulares</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/curvas.css" />
+  <script>
+    // Tema claro u oscuro: lo elegido antes, o el del sistema; se aplica antes de pintar para evitar parpadeo
+    (function () {
+      var t = null; try { t = localStorage.getItem('curvas-tema'); } catch (e) {}
+      if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro';
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
+</head>
+<body class="curvas">
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span> <span class="brand-largo">Explorador de </span>Curvas</div>
+    <nav class="sims" id="marcas" aria-label="Marca"></nav>
+    <button id="tema" class="ghost tema-btn" type="button" aria-label="Cambiar entre modo claro y oscuro"></button>
+  </header>
+
+  <main class="cv-layout">
+    <!-- Filtros -->
+    <aside class="panel" id="filtros">
+      <h2>Buscar</h2>
+      <label>Cadena o código
+        <input id="fBuscar" type="text" placeholder="Ej. RHMP 325, 880 TAB, 704.05.33" autocomplete="off" />
+      </label>
+      <p class="hint" id="decodificado"></p>
+
+      <h3>Sistema</h3>
+      <div class="chips" id="fSistema"></div>
+      <h3>Ancho de placa de la cadena</h3>
+      <div class="chips" id="fPlaca"></div>
+      <h3>Tipo de cadena</h3>
+      <div class="chips" id="fTipo"></div>
+      <h3>Material de la curva</h3>
+      <div class="chips" id="fMaterial"></div>
+      <h3>Radio R (mm)</h3>
+      <div class="chips" id="fRadio"></div>
+      <h3>Pistas necesarias</h3>
+      <div class="chips" id="fPistas"></div>
+
+      <button id="limpiar" class="ghost full">Limpiar filtros</button>
+      <p class="hint fuente" id="fuente"></p>
+    </aside>
+
+    <!-- Centro -->
+    <section class="cv-center">
+      <nav class="tabs" id="tabs">
+        <button data-tab="seleccion" class="active">Tabla de selección</button>
+        <button data-tab="tab">Tab y Bevel</button>
+        <button data-tab="calc">📏 Calculadora de campo</button>
+        <button data-tab="rectos">Tramos rectos</button>
+        <button data-tab="sistema">Materiales y sistema</button>
+        <button data-tab="paginas">Catálogo</button>
+      </nav>
+      <div class="cv-scroll" id="vista"></div>
+    </section>
+
+    <!-- Detalle -->
+    <aside class="panel" id="detalle">
+      <div id="det"></div>
+      <div class="lista">
+        <h2>Lista para cotizar <span id="listaN" class="badge">0</span></h2>
+        <div id="lista"></div>
+        <div class="btn-grid">
+          <button id="copiarLista">Copiar lista</button>
+          <button id="vaciarLista" class="ghost">Vaciar</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <div class="modal-bar">
+        <button id="mPrev" class="ghost">← Anterior</button>
+        <span id="mTitulo"></span>
+        <button id="mNext" class="ghost">Siguiente →</button>
+        <button id="mCerrar" class="ghost">Cerrar ✕</button>
+      </div>
+      <div class="modal-img"><img id="mImg" alt="" /></div>
+    </div>
+  </div>
+
+  <!-- Navegación inferior en celular -->
+  <nav class="movil-nav" id="movilNav" aria-label="Secciones">
+    <button data-v="filtros"><span>🔍</span>Buscar</button>
+    <button data-v="centro" data-t="seleccion" class="on"><span>📑</span>Curvas</button>
+    <button data-v="centro" data-t="calc"><span>📏</span>Campo</button>
+    <button data-v="detalle"><span>ℹ️</span>Detalle<i id="movilN" class="badge" hidden>0</i></button>
+  </nav>
+
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="js/curvas/app.js"></script>
+</body>
+</html>
