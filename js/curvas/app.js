@@ -23,7 +23,21 @@ let M = null;           // datos de la marca activa
 let ITEMS = [];         // filas filtrables (Magnetflex + Tab/Bevel)
 let CODIGOS = new Map(); // código normalizado -> {item, ver, ang, n}
 let tab = 'seleccion';
-const F = { q: '', sistema: new Set(), placa: new Set(), tipo: new Set(), material: new Set(), radio: new Set(), pistas: null };
+const F = { q: '', sistema: new Set(), serie: new Set(), placa: new Set(), tipo: new Set(), material: new Set(), radio: new Set(), pistas: null };
+
+// Serie de una cadena: el nombre sin el ancho de placa
+// ("RHMP 325" → RHMP, "981M K 3¼" → 981M, "880 M - K330" → 880 M, "10/60/66 M 31 M" → 10/60/66 M)
+function serieDe(nombre) {
+  let s = String(nombre).replace(/\s*\([^)]*\)/g, '').trim();
+  s = s.replace(/\s*-?\s*K\s?\d[\d,.]*\s*[¼½¾"]?$/, '');          // K325, K 3¼, K 83,8, - K750, K 10"
+  s = s.replace(/-\d+(\.\d+)?IN$/, '');                                // RHMP-3.25IN
+  s = s.replace(/\s(31|42|72|75|84)\s[A-Z]{1,2}$/, '');                 // código de ancho de las cadenas de acero Rexnord
+  const w = s.match(/^(.*?)\s(325|330|450|750|1000|1200|84)(\s.*)?$/);  // ancho en el nombre (RHMP 325, HDFM 750 LF/SG)
+  if (w && /[A-Z]/.test(w[1])) s = w[1] + (/LBP/.test(w[3] || '') ? ' LBP' : '');
+  s = s.replace(/\s(BO|BOT|K)$/, '');                                   // variantes de la misma serie (880 TAB BO, 1700 TAB K)
+  return s.trim();
+}
+const ordenNatural = (a, b) => a.localeCompare(b, 'es', { numeric: true });
 let sel = null;         // { item, ver, ang, n }
 
 // ---------- Modelo ----------
@@ -70,6 +84,7 @@ function construir() {
       tipos: new Set(vs.flatMap((v) => [v.acero.length ? 'Acero' : null, v.plastico.length ? 'Plástico' : null]).filter(Boolean)),
       maxPistas: Math.max(...vs.map((v) => v.anchos.length)),
       texto: norm([r.cadena, r.etiqueta, ...vs.flatMap(todasCadenas)].join('|')),
+      series: new Set(vs.flatMap(todasCadenas).map(serieDe)),
     });
   });
   // Versiones que tienen página pero no fila en la tabla de selección
@@ -79,14 +94,14 @@ function construir() {
       kind: 'mf', M, key: `x${id}`, row: { grupo: 'gotras', cadena: v.acero.length ? 'Steel/Plastic' : 'Plastic', R: v.R, P: v.P, B: v.B, L: v.L, H: v.H, versiones: [id], etiqueta: id, pagTabla: null },
       grupo: 'gotras', versiones: [id], sistema: 'Magnetflex', placa: v.placa || PLACA[id] || '3.25"', R: v.R,
       materiales: new Set([v.material]), tipos: new Set([v.acero.length ? 'Acero' : null, v.plastico.length ? 'Plástico' : null].filter(Boolean)),
-      maxPistas: v.anchos.length, texto: norm([id, ...v.acero, ...v.plastico].join('|')),
+      maxPistas: v.anchos.length, texto: norm([id, ...v.acero, ...v.plastico].join('|')), series: new Set(todasCadenas(v).map(serieDe)),
     });
   });
   M.tab.forEach((t) => {
     ITEMS.push({
       kind: 'tab', M, key: `t${t.id}`, t, versiones: [t.id], sistema: t.sistema, placa: t.placa, R: t.R,
       materiales: new Set(['PE maquinado']), tipos: new Set([t.acero.length ? 'Acero' : null, t.plastico.length ? 'Plástico' : null].filter(Boolean)),
-      maxPistas: t.anchos.length, texto: norm([t.id, t.familia, ...t.acero, ...t.plastico].join('|')),
+      maxPistas: t.anchos.length, texto: norm([t.id, t.familia, ...t.acero, ...t.plastico].join('|')), series: new Set([...t.acero, ...t.plastico].map(serieDe)),
     });
   });
   // Índice de códigos para buscar por número de parte
@@ -103,6 +118,7 @@ function pasaFiltros(it) {
   if (F.tipo.size && ![...F.tipo].some((t) => it.tipos.has(t))) return false;
   if (F.material.size && ![...F.material].some((m) => it.materiales.has(m))) return false;
   if (F.pistas && it.maxPistas < F.pistas) return false;
+  if (F.serie.size && ![...F.serie].some((s) => it.series?.has(s))) return false;
   if (F.q) {
     const hit = buscarCodigo(F.q);
     if (hit) return hit.item === it;
@@ -129,6 +145,10 @@ function pintarFiltros() {
   const uniq = (f) => [...new Set(ITEMS.map(f))];
   chips($('fSistema'), ['Magnetflex', 'Tab', 'Bevel'].filter((s) => ITEMS.some((i) => i.sistema === s)), F.sistema, (s) => (s === 'Magnetflex' ? nombreMag() : s));
   chips($('fPlaca'), uniq((i) => i.placa).sort((a, b) => ORDEN_PLACA.indexOf(a) - ORDEN_PLACA.indexOf(b)), F.placa);
+  // Serie de cadena de la marca activa (en Intralox, serie de banda)
+  const series = M.tipo === 'bandas' ? [...new Set(M.bandas.map((b) => b.serie))] : [...new Set(ITEMS.flatMap((i) => [...(i.series || [])]))].sort(ordenNatural);
+  chips($('fSerie'), series, F.serie, (s) => (M.tipo === 'bandas' ? `Serie ${s}` : s));
+  $('fSerieTit').textContent = M.tipo === 'bandas' ? 'Serie de banda' : `Serie de cadena · ${M.marca}`;
   chips($('fTipo'), ['Acero', 'Plástico'], F.tipo);
   chips($('fMaterial'), uniq((i) => [...i.materiales]).flat().filter((m, k, a) => a.indexOf(m) === k), F.material, (m) => (m === 'PE maquinado' ? 'PE (Tab/Bevel)' : m));
   chips($('fRadio'), uniq((i) => i.R).sort((a, b) => a - b), F.radio);
@@ -213,7 +233,7 @@ function vistaSeleccion(v) {
 const BD = { W: 457, rIn: '', sel: null };
 function vistaBandas(v) {
   const W = +BD.W || null, rIn = +BD.rIn || null;
-  const series = [...new Set(M.bandas.map((b) => b.serie))];
+  const series = [...new Set(M.bandas.map((b) => b.serie))].filter((s) => !F.serie.size || F.serie.has(s));
   const fila = (b, i) => {
     const valido = W ? anchoValido(b, W) : true;
     const rMin = W && valido ? radioMinDe(b, W) : null;
@@ -609,13 +629,14 @@ $('tabs').onclick = (e) => {
 $('fBuscar').oninput = (e) => { F.q = e.target.value.trim(); render(); };
 $('limpiar').onclick = () => {
   F.q = ''; $('fBuscar').value = ''; F.pistas = null;
-  ['sistema', 'placa', 'tipo', 'material', 'radio'].forEach((k) => F[k].clear());
+  ['sistema', 'serie', 'placa', 'tipo', 'material', 'radio'].forEach((k) => F[k].clear());
   pintarFiltros(); render();
 };
 
 function usarMarca(id) {
   const m = MARCAS.find((x) => x.id === id);
   if (!m?.data) return;
+  if (M !== m.data) F.serie.clear(); // las series son de cada marca
   M = m.data; sel = null; ({ ITEMS, CODIGOS } = indice(M)); pintarFiltros(); render();
   $('marcas').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.id === id));
 }
