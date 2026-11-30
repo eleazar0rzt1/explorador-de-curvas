@@ -10,6 +10,7 @@
 
 import { diagrama, resaltar, CAPAS } from './diagrama.js';
 import intralox, { radioMinDe, anchoValido, factorDe } from './data-intralox.js';
+import { alEstado, entrar as entrarNube, salir as salirNube, recuperar as recuperarNube, sincronizar, estadoActual } from './nube.js';
 import { leer as leerProyectos, escribir as escribirProyectos, exportar as exportarProyecto, importar as importarProyecto, nuevoId, proyectoActivo, curvaActiva } from './proyectos.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -252,7 +253,32 @@ const descDe = (c, ang) => (c.sistema === 'Magnetflex'
   : `Curva ${c.s.sistema} ${c.s.id}, ${ang}°, ${c.n} pista(s), W=${c.W} mm, R=${c.s.R} mm`);
 
 // ---------- Vista ----------
+// Cuando llegan cambios de otro dispositivo: recarga la curva abierta y redibuja
+let raizCalc = null, apiCalc = null;
+window.addEventListener('curvas-remoto', () => {
+  if (!raizCalc?.isConnected || st.modo !== 'medidas') return;
+  const enfocado = document.activeElement?.closest?.('.calc-form');
+  db = leerProyectos();
+  const c = curvaActiva(db);
+  if (c && !enfocado) st.m = { ...nuevoM(), ...JSON.parse(JSON.stringify(c.m || {})) };
+  if (!enfocado) vistaCalc(raizCalc, apiCalc);
+  else { const b = document.getElementById('calcProy'); if (b) barraProyecto(b, apiCalc, raizCalc); }
+});
+
+// Texto del indicador de nube
+function textoNube(e) {
+  const hora = (t) => new Date(t).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  if (!e.email) return { ico: '☁', txt: 'Guardar en línea', cls: 'local' };
+  if (e.state === 'syncing') return { ico: '⟳', txt: 'Sincronizando…', cls: 'sync' };
+  if (e.state === 'offline') return { ico: '📴', txt: e.pend ? `Sin señal · ${e.pend} por subir` : 'Sin señal · todo guardado aquí', cls: 'offline' };
+  if (e.state === 'error') return { ico: '⚠', txt: 'Error al sincronizar', cls: 'error' };
+  if (e.pend) return { ico: '⏳', txt: `${e.pend} por subir`, cls: 'sync' };
+  return { ico: '✓', txt: e.last ? `En la nube · ${hora(e.last)}` : 'En la nube', cls: 'ok' };
+}
+let quitarOyenteNube = null;
+
 export function vistaCalc(v, api) {
+  raizCalc = v; apiCalc = api;
   v.innerHTML = `
     <div class="calc-modos">
       <button data-modo="medidas" class="${st.modo === 'medidas' ? 'on' : ''}">Medí una curva → ¿cuál es?</button>
@@ -298,6 +324,7 @@ const inp = (id, label, valor, ayuda = '', ph = st.unidad) => `<label>${label}<i
 let db = leerProyectos();
 let guardadoA = null;
 function guardarCurvaActiva(res) {
+  db = leerProyectos(); // siempre sobre lo último guardado (pudo llegar algo de la nube)
   const c = curvaActiva(db); if (!c) return;
   c.m = JSON.parse(JSON.stringify(st.m)); c.unidad = st.unidad; c.fecha = new Date().toISOString();
   c.nombre = st.m.etiqueta || c.nombre;
@@ -310,12 +337,14 @@ function guardarCurvaActiva(res) {
   if (e) e.textContent = `Guardado ${guardadoA.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })}`;
 }
 function abrirCurva(pId, cId) {
+  db = leerProyectos();
   db.activo = pId ? { p: pId, c: cId || null } : null;
   const c = curvaActiva(db);
   if (c) { st.m = { ...nuevoM(), ...JSON.parse(JSON.stringify(c.m || {})) }; st.unidad = c.unidad || st.unidad; }
   escribirProyectos(db); guardarSt();
 }
 function nuevaCurva(nombre) {
+  db = leerProyectos();
   let p = proyectoActivo(db);
   if (!p) {
     p = { id: nuevoId(), nombre: `Levantamiento ${new Date().toLocaleDateString('es-MX')}`, creado: new Date().toISOString(), curvas: [] };
@@ -329,13 +358,16 @@ function nuevaCurva(nombre) {
 }
 function barraProyecto(el, api, raiz) {
   db = leerProyectos();
-  const p = proyectoActivo(db), c = curvaActiva(db);
+  let p = proyectoActivo(db), c = curvaActiva(db);
+  // Antes de cada acción se relee lo guardado (pudo llegar algo de la nube mientras tanto)
+  const refrescar = () => { db = leerProyectos(); p = proyectoActivo(db); c = curvaActiva(db); };
   el.innerHTML = `<div class="proy">
     <div class="proy-fila">
       <label>Proyecto<select id="pSel"><option value="">— Sin proyecto (no se guarda) —</option>${db.proyectos.map((x) => `<option value="${x.id}" ${p && x.id === p.id ? 'selected' : ''}>${esc(x.nombre)} (${x.curvas.length})</option>`).join('')}</select></label>
       <button id="pNuevo" class="ghost" title="Nuevo proyecto">+ Proyecto</button>
       ${p ? `<label>Curva<select id="cSel"><option value="">— elige —</option>${p.curvas.map((x) => `<option value="${x.id}" ${c && x.id === c.id ? 'selected' : ''}>${esc(x.nombre)}${x.resultado ? ` · ${esc(x.resultado.ver)}` : ''}</option>`).join('')}</select></label>` : ''}
       <button id="cNueva">+ Curva</button>
+      <button id="nubeBtn" class="nube-btn" type="button"></button>
       <span id="pEstado" class="hint">${c ? (guardadoA ? 'Guardado' : 'Se guarda sola') : p ? 'Elige o crea una curva para guardar' : 'Crea una curva para guardar tus medidas'}</span>
       <details class="proy-mas"><summary>Más ▾</summary><div>
         ${p ? '<button id="pResumen" class="ghost">📋 Resumen del proyecto</button><button id="pExport" class="ghost">⬇ Exportar proyecto (.json)</button>' : ''}
@@ -345,12 +377,56 @@ function barraProyecto(el, api, raiz) {
         ${p ? '<button id="pBorrar" class="ghost peligro">Borrar proyecto</button>' : ''}
       </div></details>
     </div>
+    <div id="nubePanel" hidden></div>
     <div id="pResumenCaja"></div>
   </div>`;
   const re = () => vistaCalc(raiz, api);
+  // ---- Nube: indicador y panel de cuenta
+  const nubeBtn = el.querySelector('#nubeBtn'), nubePanel = el.querySelector('#nubePanel');
+  quitarOyenteNube?.();
+  quitarOyenteNube = alEstado((e) => {
+    if (!nubeBtn.isConnected) return;
+    const t = textoNube(e);
+    nubeBtn.className = `nube-btn ${t.cls}`;
+    nubeBtn.innerHTML = `<span>${t.ico}</span>${esc(t.txt)}`;
+    nubeBtn.title = e.error || (e.email ? `Sesión: ${e.email}` : 'Inicia sesión para guardar tus proyectos en línea y verlos en todos tus dispositivos');
+    if (!nubePanel.hidden) pintarPanelNube();
+  });
+  function pintarPanelNube() {
+    const e = estadoActual();
+    nubePanel.innerHTML = e.email ? `
+      <p><b>${esc(e.email)}</b> · ${esc(textoNube(e).txt)}</p>
+      ${e.error ? `<p class="calc-warn">${esc(e.error)}</p>` : ''}
+      <p class="hint">Tus proyectos se guardan primero en este dispositivo y se suben solos cuando hay señal. En otro celular o computadora, inicia sesión con la misma cuenta y aparecen.</p>
+      <div class="btn-grid"><button id="nubeSync">⟳ Sincronizar ahora</button><button id="nubeSalir" class="ghost">Cerrar sesión</button></div>`
+      : `
+      <p><b>Guardar en línea</b>: inicia sesión con tu cuenta de Fábricas (fabricas.eleazar.app) para respaldar tus proyectos y verlos en el celular y la computadora. Sin señal sigue funcionando: lo capturado se sube solo al volver la conexión.</p>
+      ${e.error ? `<p class="calc-warn">${esc(e.error)}</p>` : ''}
+      <form id="nubeForm" class="nube-form">
+        <label>Correo<input id="nubeEmail" type="email" autocomplete="username" required></label>
+        <label>Contraseña<input id="nubePass" type="password" autocomplete="current-password" required></label>
+        <div class="btn-grid"><button type="submit">Iniciar sesión</button><button type="button" id="nubeOlvido" class="ghost">Olvidé mi contraseña</button></div>
+        <p class="hint" id="nubeMsg"></p>
+      </form>`;
+    nubePanel.querySelector('#nubeSync')?.addEventListener('click', () => sincronizar());
+    nubePanel.querySelector('#nubeSalir')?.addEventListener('click', async () => { if (await salirNube()) pintarPanelNube(); });
+    nubePanel.querySelector('#nubeForm')?.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const msg = nubePanel.querySelector('#nubeMsg');
+      msg.textContent = 'Entrando…';
+      try { await entrarNube(nubePanel.querySelector('#nubeEmail').value, nubePanel.querySelector('#nubePass').value); msg.textContent = ''; pintarPanelNube(); }
+      catch (err) { msg.textContent = err.message; }
+    });
+    nubePanel.querySelector('#nubeOlvido')?.addEventListener('click', async () => {
+      const email = nubePanel.querySelector('#nubeEmail').value; const msg = nubePanel.querySelector('#nubeMsg');
+      if (!email) { msg.textContent = 'Escribe tu correo primero.'; return; }
+      try { await recuperarNube(email); msg.textContent = 'Te enviamos un correo para cambiar la contraseña.'; } catch (err) { msg.textContent = err.message; }
+    });
+  }
+  nubeBtn.onclick = () => { nubePanel.hidden = !nubePanel.hidden; if (!nubePanel.hidden) pintarPanelNube(); };
   el.querySelector('#pSel').onchange = (e) => { const id = e.target.value; const pp = db.proyectos.find((x) => x.id === id); abrirCurva(id || null, pp?.curvas.at(-1)?.id); re(); };
   el.querySelector('#cSel')?.addEventListener('change', (e) => { abrirCurva(p.id, e.target.value || null); re(); });
-  el.querySelector('#pNuevo').onclick = () => {
+  el.querySelector('#pNuevo').onclick = () => { refrescar();
     const nombre = prompt('Nombre del proyecto (planta, cliente o línea):', `Levantamiento ${new Date().toLocaleDateString('es-MX')}`); if (!nombre) return;
     const np = { id: nuevoId(), nombre, creado: new Date().toISOString(), curvas: [] };
     db.proyectos.push(np); db.activo = { p: np.id, c: null }; escribirProyectos(db); re();
@@ -362,24 +438,26 @@ function barraProyecto(el, api, raiz) {
   };
   el.querySelector('#pExport')?.addEventListener('click', () => { guardarCurvaActiva(); exportarProyecto(proyectoActivo(db)); });
   el.querySelector('#pImport').onchange = async (e) => {
+    refrescar();
     const f = e.target.files[0]; if (!f) return;
     try { const k = await importarProyecto(f, db); escribirProyectos(db); api.copiar && null; alert(`Importado: ${k} proyecto(s).`); re(); } catch (err) { alert(err.message || 'No se pudo leer el archivo.'); }
   };
-  el.querySelector('#pRenombrar')?.addEventListener('click', () => { const n = prompt('Nuevo nombre del proyecto:', p.nombre); if (n) { p.nombre = n; escribirProyectos(db); re(); } });
+  el.querySelector('#pRenombrar')?.addEventListener('click', () => { refrescar(); const n = prompt('Nuevo nombre del proyecto:', p.nombre); if (n) { p.nombre = n; escribirProyectos(db); re(); } });
   el.querySelector('#cDuplicar')?.addEventListener('click', () => {
-    guardarCurvaActiva();
+    guardarCurvaActiva(); refrescar();
     const copia = { ...JSON.parse(JSON.stringify(c)), id: nuevoId(), nombre: c.nombre + ' (copia)' };
-    copia.m.etiqueta = copia.nombre; p.curvas.push(copia); abrirCurva(p.id, copia.id); re();
+    delete copia._h; delete copia._dirty;
+    copia.m.etiqueta = copia.nombre; p.curvas.push(copia); escribirProyectos(db); abrirCurva(p.id, copia.id); re();
   });
-  el.querySelector('#cBorrar')?.addEventListener('click', () => {
+  el.querySelector('#cBorrar')?.addEventListener('click', () => { refrescar();
     if (!confirm(`¿Borrar la curva "${c.nombre}"? No se puede deshacer.`)) return;
     p.curvas = p.curvas.filter((x) => x.id !== c.id); db.activo = { p: p.id, c: null }; st.m = nuevoM(); escribirProyectos(db); guardarSt(); re();
   });
-  el.querySelector('#pBorrar')?.addEventListener('click', () => {
+  el.querySelector('#pBorrar')?.addEventListener('click', () => { refrescar();
     if (!confirm(`¿Borrar el proyecto "${p.nombre}" con sus ${p.curvas.length} curva(s)? No se puede deshacer. Si quieres conservarlo, expórtalo antes.`)) return;
     db.proyectos = db.proyectos.filter((x) => x.id !== p.id); db.activo = null; escribirProyectos(db); re();
   });
-  el.querySelector('#pResumen')?.addEventListener('click', () => {
+  el.querySelector('#pResumen')?.addEventListener('click', () => { refrescar();
     const caja = el.querySelector('#pResumenCaja');
     if (caja.innerHTML) { caja.innerHTML = ''; return; }
     guardarCurvaActiva();

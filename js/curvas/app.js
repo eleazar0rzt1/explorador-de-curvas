@@ -642,3 +642,8 @@ $('tema').onclick = () => {
   pintarTema();
 };
 pintarTema();
+
+// ---------- Sin internet: service worker (solo en https o localhost) ----------
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Sin modo offline:', e.message));
+}

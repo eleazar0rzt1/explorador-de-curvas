@@ -118,5 +118,17 @@ El sitio es estático (HTML, CSS y JS, sin servidor): se publica en **https://cu
 No se suben al repositorio (ver `.gitignore`): los catálogos PDF de `catalogos/` (cientos de MB y con derechos de
 los fabricantes; la plataforma enlaza a los PDF originales en internet) ni la carpeta `chat/` con la conversación de trabajo.
 
+## Sin internet y guardado en línea
+- **Sin internet**: `sw.js` (service worker) guarda la app la primera vez que se abre con señal; después abre y
+  funciona sin conexión. Código y páginas se piden primero a la red (siempre la versión nueva); imágenes, a la copia.
+- **En línea** (como en fabricas.eleazar.app): en la calculadora, botón **☁ Guardar en línea** → inicia sesión con la
+  cuenta de Fábricas (mismo proyecto de Supabase). Todo se guarda primero en el dispositivo y se sincroniza solo:
+  al guardar, al volver la señal, al regresar a la pestaña y cada minuto. Baja lo nuevo, sube lo pendiente; en cada
+  proyecto y cada curva gana el cambio más reciente, y los borrados también se sincronizan.
+- Código: `js/curvas/nube.js` (sesión y sincronización con la API REST de Supabase, sin librerías),
+  `js/curvas/proyectos.js` (registro de cambios y borrados), `js/curvas/nube-config.js` (URL y clave pública).
+- **Una sola vez**: ejecutar `supabase/curvas.sql` en Supabase → SQL Editor. Crea `curvas_proyectos` y
+  `curvas_curvas` con Row Level Security (cada usuario solo ve lo suyo); no toca las tablas de Fábricas.
+
 ## Tema
 Botón ☀️/🌙 arriba a la derecha: modo claro u oscuro. Recuerda la elección; la primera vez sigue el tema del sistema.

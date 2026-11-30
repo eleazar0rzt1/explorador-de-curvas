@@ -1,0 +1,47 @@
+// Service worker: la app abre y funciona sin internet.
+// - Al instalarse guarda la app (HTML, estilos, código y datos de las marcas).
+// - Código y páginas: primero la red (siempre la versión más nueva) y, si no hay señal o tarda, la copia guardada.
+// - Imágenes: primero la copia guardada (no cambian) y se guardan conforme se van viendo.
+// - Nunca guarda llamadas a Supabase ni a otros sitios (la sincronización las maneja aparte).
+const VERSION = 'curvas-v1';
+const NUCLEO = [
+  './', 'index.html', 'manifest.json', 'icono.svg',
+  'css/styles.css', 'css/curvas.css',
+  'js/curvas/app.js', 'js/curvas/calc.js', 'js/curvas/diagrama.js', 'js/curvas/marcas.js', 'js/curvas/proyectos.js',
+  'js/curvas/nube.js', 'js/curvas/nube-config.js',
+  'js/curvas/data-rexnord.js', 'js/curvas/data-regina.js', 'js/curvas/data-movex.js', 'js/curvas/data-systemplast.js', 'js/curvas/data-intralox.js',
+  'assets/curvas/rexnord/seleccion-dibujo.jpg',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(NUCLEO)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+const conTiempo = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('lento')), ms))]);
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // Supabase, PDFs de fabricantes, etc.
+
+  const esImagen = /\.(jpe?g|png|webp|gif|svg)$/i.test(url.pathname);
+  if (esImagen) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {
+      if (r.ok) { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(req, copia)); }
+      return r;
+    })));
+    return;
+  }
+  // Red primero (con límite de tiempo para señal débil en planta), copia guardada si falla
+  e.respondWith(
+    conTiempo(fetch(req), 4000).then((r) => {
+      if (r.ok) { const copia = r.clone(); caches.open(VERSION).then((c) => c.put(req, copia)); }
+      return r;
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error()))),
+  );
+});

@@ -380,3 +380,15 @@ table.sel tr.apagada td { opacity: .45; }
 .ok-no { color: var(--danger); }
 .bandas-calc { margin-top: 14px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--azul); border-radius: 8px; }
 .bandas-calc h3 { margin-top: 0; }
+/* Nube */
+.nube-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.nube-btn span { font-size: 14px; line-height: 1; }
+.nube-btn.ok { border-color: var(--ok); color: var(--ok); }
+.nube-btn.sync { border-color: var(--accent); color: var(--accent); }
+.nube-btn.offline { border-color: var(--muted); color: var(--muted); }
+.nube-btn.error { border-color: var(--danger); color: var(--danger); }
+.nube-btn.local { border-style: dashed; color: var(--azul-txt); border-color: var(--azul); }
+#nubePanel { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); font-size: 13px; }
+#nubePanel p { margin: 0 0 8px; }
+.nube-form input { width: 100%; margin-top: 4px; padding: 7px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font: inherit; }
+.nube-form label { margin: 6px 0; }
