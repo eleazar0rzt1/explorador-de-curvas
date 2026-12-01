@@ -8,10 +8,10 @@
 //  P  = paso entre ejes de pistas;  W = B + (n − 1)·P  (ancho total del perfil)
 //  L  = tramo recto de entrada en cada extremo;  H = altura total (superior + retorno)
 
-import { diagrama, resaltar, CAPAS } from './diagrama.js?v=20261130005720';
-import intralox, { radioMinDe, anchoValido, factorDe } from './data-intralox.js?v=20261130005720';
-import { alEstado, entrar as entrarNube, salir as salirNube, recuperar as recuperarNube, sincronizar, estadoActual } from './nube.js?v=20261130005720';
-import { leer as leerProyectos, escribir as escribirProyectos, exportar as exportarProyecto, importar as importarProyecto, nuevoId, proyectoActivo, curvaActiva } from './proyectos.js?v=20261130005720';
+import { diagrama, resaltar, CAPAS } from './diagrama.js?v=20261201080021';
+import intralox, { radioMinDe, anchoValido, factorDe } from './data-intralox.js?v=20261201080021';
+import { alEstado, entrar as entrarNube, salir as salirNube, recuperar as recuperarNube, sincronizar, estadoActual } from './nube.js?v=20261201080021';
+import { leer as leerProyectos, escribir as escribirProyectos, exportar as exportarProyecto, importar as importarProyecto, nuevoId, proyectoActivo, curvaActiva } from './proyectos.js?v=20261201080021';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 

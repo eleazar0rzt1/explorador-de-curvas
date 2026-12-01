@@ -45,6 +45,17 @@ computadora usa **Más ▾ → Exportar proyecto (.json)** y luego **Importar** 
 - **Buscador**: por cadena (ej. `RHMP 325`) o por número de parte (ej. `704.06.33`).
 - **Tab y Bevel** (págs. 120–125), **tramos rectos** (126–127), **materiales y sistema** (100–101), visor de páginas y **lista para cotizar**.
 
+## 🎯 Identificar (`js/curvas/identificador.js`)
+Pestaña junto a las marcas (y en la barra de abajo del celular) para identificar una curva **con el transportador en
+marcha**, comparando contra todas las marcas a la vez:
+- **Cinta por el bastidor interior**: arco + distancia de la cara del bastidor al centro de la 1ª cadena (d).
+- **Cinta por el bastidor exterior**: arco + grosor de la lámina (t) + ancho de la curva (W);
+  opcional la separación entre las dos cintas (S), que permite calcular ángulo y radio sin catálogo.
+- **Flexómetros desde los extremos** (opcional): del cruce (centro de giro) a cada bastidor.
+- Cada curva del catálogo se evalúa con esos bastidores al ángulo que mejor encaja; las que miden igual se agrupan.
+- Diagrama grande con bastidores, cintas y flexómetros; selector para encimar 1, 3 o 5 curvas más próximas.
+- Por curva: medido, lo que debería medir y la diferencia, más un consejo sobre qué revisar al medir.
+
 ## 📏 Calculadora de campo (`js/curvas/calc.js`)
 
 ### Diagrama en vivo (`js/curvas/diagrama.js`)

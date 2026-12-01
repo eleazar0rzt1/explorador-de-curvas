@@ -333,7 +333,7 @@ table.conf button { padding: 3px 8px; font-size: 11px; white-space: nowrap; }
   .dg-vistas { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; -webkit-overflow-scrolling: touch; }
   .dg-vistas svg { flex: 0 0 92%; scroll-snap-align: center; max-height: 36vh; }
   #calcDiag.grande .dg-vistas svg { flex-basis: 100%; max-height: 62vh; }
-  .movil-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  .movil-nav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
     background: var(--panel); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .movil-nav button { position: relative; border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 7px 2px 8px; min-height: 56px; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .movil-nav button span { font-size: 19px; line-height: 1; }
@@ -402,3 +402,59 @@ table.sel tr.apagada td { opacity: .45; }
 .calc-split-der .dg-vistas { grid-template-columns: minmax(0, 1fr); }
 .calc-split-der .dg-vistas svg.dg-planta, .calc-split-der .dg-vistas svg.dg-seccion { max-height: none; }
 @media (max-width: 820px) { #dgLado { display: none; } }
+/* ---------- 🎯 Identificar ---------- */
+.sims .ident-btn { border-color: var(--azul); color: var(--azul-txt); font-weight: 600; }
+.sims .ident-btn.active { background: var(--azul); border-color: var(--azul); color: #fff; }
+body[data-ident] #filtros, body[data-ident] #detalle, body[data-ident] .tabs { display: none !important; }
+body[data-ident] .cv-layout { grid-template-columns: minmax(0, 1fr); }
+.ident { display: grid; grid-template-columns: minmax(320px, 430px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ident-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ident-head h2 { margin: 0; font-size: 18px; }
+.ident-form h3 { margin: 14px 0 4px; }
+.ident-diag { position: sticky; top: -14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.ident-capas { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.ident-capas button { padding: 4px 10px; font-size: 12px; border-radius: 999px; color: var(--muted); }
+.ident-capas button.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+.id-svg { width: 100%; height: auto; max-height: calc(100vh - 170px); background: var(--svg-bg); border-radius: 8px; display: block; }
+.id-svg text { font: 13px "Segoe UI", system-ui, sans-serif; fill: var(--text); }
+.id-svg .id-tit { font-size: 11px; font-weight: 700; letter-spacing: .6px; fill: var(--muted); }
+.id-svg .id-t { font-weight: 700; paint-order: stroke; stroke: var(--svg-bg); stroke-width: 4px; }
+.id-svg .id-t.si { fill: var(--ok); } .id-svg .id-t.casi { fill: var(--accent); } .id-svg .id-t.no { fill: var(--danger); }
+.id-svg .id-perfil { fill: rgba(242,169,0,.10); stroke: var(--text); stroke-width: 1.4; }
+.id-svg .id-eje { fill: none; stroke: var(--azul); stroke-width: 1; stroke-dasharray: 12 3 2 3; }
+.id-svg .id-bast { fill: var(--cad-borde); stroke: var(--cad-borde); stroke-width: 1; opacity: .85; }
+.id-svg .id-bast-in { fill: none; stroke: var(--cad-borde); stroke-width: 4; }
+.id-svg .id-cinta { fill: none; stroke: #ff8a1f; stroke-width: 4; stroke-dasharray: 10 5; }
+.id-svg .id-cinta.si { stroke: var(--ok); } .id-svg .id-cinta.no { stroke: var(--danger); }
+.id-svg .id-cand polyline { fill: none; stroke: var(--c); stroke-width: 2; stroke-dasharray: 7 5; opacity: .95; }
+.id-svg .id-cota line, .id-svg path.id-cota { stroke: var(--muted); stroke-width: 1; fill: none; }
+.id-svg .id-cota text { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--svg-bg); stroke-width: 4px; }
+.id-svg .id-cota.si text { fill: var(--ok); } .id-svg .id-cota.casi text { fill: var(--accent); } .id-svg .id-cota.no text { fill: var(--danger); }
+.id-svg .id-flex line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: .5; }
+.id-svg .id-flex.on line { stroke: #ff8a1f; stroke-width: 2.5; stroke-dasharray: 8 4; opacity: 1; }
+.id-svg .id-centro { stroke: var(--text); stroke-width: 1.5; }
+.id-svg .id-ley { stroke-width: 3; stroke-dasharray: 7 4; }
+.id-svg .id-ley-t { font-size: 12px; }
+.id-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--c, transparent); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.id-card.mejor { box-shadow: 0 0 0 1px var(--accent) inset; }
+.id-card-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.id-card-head small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.id-card .calc-det td.dif { font-weight: 700; text-align: right; }
+.id-card .calc-det tr.si td.dif { color: var(--ok); } .id-card .calc-det tr.casi td.dif { color: var(--accent); } .id-card .calc-det tr.no td.dif { color: var(--danger); }
+.id-tip { margin: 6px 0; }
+@media (max-width: 1100px) { .ident { grid-template-columns: minmax(0, 1fr); } .ident-diag { order: -1; position: sticky; top: 0; z-index: 20; } .id-svg { max-height: 42vh; } }
+@media (max-width: 820px) { .ident-diag { top: 50px; margin: 0 -12px; border-radius: 0; } .id-svg { max-height: 34vh; } }
+.ident-form input, .ident-form select { width: 100%; margin-top: 4px; padding: 7px 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font: inherit; }
+.ident-form label small { display: block; font-size: 11px; color: var(--muted); opacity: .85; margin-top: 3px; }
+.ident-form .calc-campos { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+@media (max-width: 820px) {
+  .id-svg text { font-size: 24px; }
+  .id-svg .id-tit { font-size: 18px; }
+  .id-svg .id-cota text, .id-svg .id-ley-t { font-size: 22px; }
+  .id-svg .id-t { stroke-width: 6px; }
+  .ident-diag > p.hint { display: none; }
+  .ident-capas button { padding: 3px 9px; min-height: 30px; }
+}
+.id-leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; }
+.id-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.id-leyenda i { width: 22px; border-top: 3px dashed; display: inline-block; }

@@ -1,6 +1,7 @@
-import { MARCAS } from './marcas.js?v=20261130005720';
-import { vistaCalc, abrirInversa } from './calc.js?v=20261130005720';
-import { factorDe, radioMinDe, anchoValido, anchoMaxPara } from './data-intralox.js?v=20261130005720';
+import { MARCAS } from './marcas.js?v=20261201080021';
+import { vistaCalc, abrirInversa } from './calc.js?v=20261201080021';
+import { factorDe, radioMinDe, anchoValido, anchoMaxPara } from './data-intralox.js?v=20261201080021';
+import { vistaIdent } from './identificador.js?v=20261201080021';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -23,6 +24,7 @@ let M = null;           // datos de la marca activa
 let ITEMS = [];         // filas filtrables (Magnetflex + Tab/Bevel)
 let CODIGOS = new Map(); // código normalizado -> {item, ver, ang, n}
 let tab = 'seleccion';
+let modoIdent = false; // pestaña 🎯 Identificar: solo la identificación por medidas, sin importar la marca
 const F = { q: '', sistema: new Set(), serie: new Set(), placa: new Set(), tipo: new Set(), material: new Set(), radio: new Set(), pistas: null };
 
 // Serie de una cadena: el nombre sin el ancho de placa
@@ -162,6 +164,7 @@ function pintarFiltros() {
 // ---------- Vistas ----------
 function render() {
   const v = $('vista');
+  if (modoIdent) { vistaIdent(v, api); return; }
   if (!M) { v.innerHTML = '<p class="nada">Esta marca todavía no tiene catálogo cargado.</p>'; $('det').innerHTML = ''; return; }
   const hit = F.q ? buscarCodigo(F.q) : null;
   // ¿El código es de otra marca? Cambia a esa marca y vuelve a buscar
@@ -395,7 +398,8 @@ function elegir(item, ver) {
 const esMovil = () => matchMedia('(max-width: 820px)').matches;
 function marcarNav() {
   const v = document.body.dataset.vista || 'centro';
-  document.querySelectorAll('#movilNav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v && (v !== 'centro' || (b.dataset.t === 'calc') === (tab === 'calc'))));
+  document.querySelectorAll('#movilNav button').forEach((b) => b.classList.toggle('on', modoIdent ? b.dataset.v === 'ident'
+    : b.dataset.v === v && (v !== 'centro' || (b.dataset.t === 'calc') === (tab === 'calc'))));
 }
 function verMovil(v, t) {
   document.body.dataset.vista = v;
@@ -553,6 +557,7 @@ const api = {
     if (esMovil()) verMovil('detalle');
   },
   usarMarca: (id) => usarMarca(id),
+  salirIdent: () => salirIdent(),
   // Todas las marcas con catálogo, para identificar una curva sin saber de qué marca es
   get marcas() { return MARCAS.filter((m) => m.data).map((m) => ({ id: m.id, marca: m.nombre, M: m.data, ITEMS: indice(m.data).ITEMS })); },
   buscarCodigoTodas(q) {
@@ -633,19 +638,37 @@ $('limpiar').onclick = () => {
   pintarFiltros(); render();
 };
 
+function entrarIdent() {
+  modoIdent = true; document.body.dataset.ident = '1';
+  $('marcas').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.id === 'ident'));
+  if (esMovil()) { document.body.dataset.vista = 'centro'; marcarNav(); }
+  render(); $('vista').scrollTop = 0; window.scrollTo(0, 0);
+}
+function salirIdent() {
+  modoIdent = false; delete document.body.dataset.ident;
+  $('marcas').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.id === M?.id));
+}
 function usarMarca(id) {
+  if (id === 'ident') return entrarIdent();
+  if (modoIdent) salirIdent();
   const m = MARCAS.find((x) => x.id === id);
   if (!m?.data) return;
   if (M !== m.data) F.serie.clear(); // las series son de cada marca
   M = m.data; sel = null; ({ ITEMS, CODIGOS } = indice(M)); pintarFiltros(); render();
   $('marcas').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.id === id));
 }
-$('marcas').innerHTML = MARCAS.map((m) => `<button data-id="${m.id}" ${m.data ? '' : 'disabled title="Catálogo pendiente"'}>${esc(m.nombre)}${m.data ? '' : '<small>pronto</small>'}</button>`).join('');
+$('marcas').innerHTML = MARCAS.map((m) => `<button data-id="${m.id}" ${m.data ? '' : 'disabled title="Catálogo pendiente"'}>${esc(m.nombre)}${m.data ? '' : '<small>pronto</small>'}</button>`).join('')
+  + '<button data-id="ident" class="ident-btn" title="Identificar una curva por sus medidas, sin importar la marca">🎯 Identificar</button>';
 $('marcas').onclick = (e) => { const b = e.target.closest('button'); if (b && !b.disabled) usarMarca(b.dataset.id); };
 usarMarca('rexnord');
 pintarLista();
 document.body.dataset.vista = 'centro';
-$('movilNav').onclick = (e) => { const b = e.target.closest('button'); if (b) verMovil(b.dataset.v, b.dataset.t); };
+$('movilNav').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v === 'ident') { entrarIdent(); marcarNav(); return; }
+  if (modoIdent) { salirIdent(); render(); } // la barra de abajo regresa a la marca
+  verMovil(b.dataset.v, b.dataset.t);
+};
 // Al cambiar de pestaña arriba, la barra de abajo lo refleja
 $('tabs').addEventListener('click', () => setTimeout(marcarNav));
 
