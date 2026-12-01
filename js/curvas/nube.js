@@ -7,8 +7,8 @@
 // - Cada usuario solo ve sus registros (Row Level Security en supabase/curvas.sql).
 // Sin librerías: se usa la API REST de Supabase directamente.
 
-import { SUPABASE_URL, SUPABASE_KEY } from './nube-config.js?v=20261201080454';
-import { leer, escribir, guardarCrudo, alCambiar, pendientes } from './proyectos.js?v=20261201080454';
+import { SUPABASE_URL, SUPABASE_KEY } from './nube-config.js?v=20261201081010';
+import { leer, escribir, guardarCrudo, alCambiar, pendientes } from './proyectos.js?v=20261201081010';
 
 const SKEY = 'curvas-nube-sesion';
 const CKEY = 'curvas-nube-cursor';

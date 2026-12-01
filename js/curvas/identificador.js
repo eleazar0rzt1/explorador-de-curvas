@@ -41,7 +41,7 @@ const MEDIDAS = {
   aOut: { nombre: 'Arco exterior (cinta sobre bastidor)', pred: (g) => (g.rOut + g.t) * g.a, tol: tolL, ang: true,
     tip: 'Revisa el grosor de la lámina t y que la cinta no se despegue en uniones o tornillos; mide solo el tramo curvo.' },
   S: { nombre: 'Separación entre las dos cintas', pred: (g) => g.W + g.t - g.B / 2 + g.d, tol: () => 6,
-    tip: 'Mídela en el tramo recto, perpendicular a los bastidores y sobre las mismas caras donde pasaste las cintas.' },
+    tip: 'Es el ancho completo por fuera (de cara exterior a cara exterior, con las dos láminas), en el tramo recto y perpendicular a los bastidores. Si la mediste por dentro, súmale el grosor de las dos láminas.' },
   W: { nombre: 'Ancho de la curva W', pred: (g) => g.W, tol: () => 5, tip: 'Mide el perfil plástico de borde a borde en el tramo recto.' },
   rcIn: { nombre: 'Flexómetros: cruce → bastidor interior', pred: (g) => g.R - g.d, tol: tolR,
     tip: 'Los flexómetros deben salir perpendiculares a los tramos rectos, justo donde empieza y termina la curva.' },
@@ -243,15 +243,15 @@ export function vistaIdent(v, api) {
         <p class="hint">Para un transportador en marcha: mide por fuera, sobre los bastidores. Se compara con las curvas de <b>todas las marcas</b> y te dice qué tan cerca estás de cada una.</p>
         <h3>Cinta por el bastidor interior</h3>
         <div class="calc-campos">
-          ${campo('aIn', 'Arco interior', 'Cinta flexible pegada al bastidor, solo el tramo curvo')}
-          ${campo('dIn', 'Cara del bastidor → centro de la 1ª cadena', 'Grosor del bastidor + holgura + medio ancho de la 1ª pista (d)')}
+          ${campo('aIn', 'Arco interior', 'Cinta flexible por la cara exterior del bastidor interior (la que ve al centro de la curva), solo el tramo curvo')}
+          ${campo('dIn', 'Cara exterior del bastidor → centro de la 1ª cadena', 'Desde la cara donde pasa la cinta: lámina + holgura + medio ancho de la 1ª pista (d)')}
         </div>
         <h3>Cinta por el bastidor exterior</h3>
         <div class="calc-campos">
-          ${campo('aOut', 'Arco exterior', 'Cinta pegada a la lámina del bastidor, mismo tramo curvo')}
+          ${campo('aOut', 'Arco exterior', 'Cinta por la cara exterior de la lámina del bastidor exterior, mismo tramo curvo')}
           ${campo('t', 'Grosor de la lámina', 'Del bastidor exterior (t)')}
           ${campo('W', 'Ancho de la curva W', 'Perfil plástico de borde a borde')}
-          ${campo('S', 'Separación entre las dos cintas', 'Opcional: en el tramo recto, de cara a cara de bastidor')}
+          ${campo('S', 'Separación entre las dos cintas', 'Opcional. Ancho completo por fuera: de cara exterior a cara exterior de los bastidores, incluyendo las dos láminas. En el tramo recto, perpendicular')}
         </div>
         <details class="como" ${E.rcIn || E.rcOut ? 'open' : ''}><summary>Flexómetros desde los extremos (opcional)</summary>
           <p class="hint">Coloca un flexómetro en cada extremo de la curva, perpendicular al tramo recto. Donde se cruzan está el centro de giro.</p>
