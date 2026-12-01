@@ -458,3 +458,10 @@ body[data-ident] .cv-layout { grid-template-columns: minmax(0, 1fr); }
 .id-leyenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; }
 .id-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
 .id-leyenda i { width: 22px; border-top: 3px dashed; display: inline-block; }
+.id-svg .id-radio line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+.id-svg .id-radio polygon { fill: var(--muted); }
+.id-svg .id-radio.fuerte line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+.id-svg .id-radio.fuerte polygon { fill: var(--accent); }
+.id-svg .id-rt { font-size: 12px; fill: var(--muted); }
+.id-svg .id-radio.fuerte .id-rt { font-size: 14px; fill: var(--accent); }
+@media (max-width: 820px) { .id-svg .id-rt { font-size: 21px; } .id-svg .id-radio.fuerte .id-rt { font-size: 24px; } }

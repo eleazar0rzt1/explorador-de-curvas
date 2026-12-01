@@ -1,7 +1,7 @@
-import { MARCAS } from './marcas.js?v=20261201080021';
-import { vistaCalc, abrirInversa } from './calc.js?v=20261201080021';
-import { factorDe, radioMinDe, anchoValido, anchoMaxPara } from './data-intralox.js?v=20261201080021';
-import { vistaIdent } from './identificador.js?v=20261201080021';
+import { MARCAS } from './marcas.js?v=20261201080454';
+import { vistaCalc, abrirInversa } from './calc.js?v=20261201080454';
+import { factorDe, radioMinDe, anchoValido, anchoMaxPara } from './data-intralox.js?v=20261201080454';
+import { vistaIdent } from './identificador.js?v=20261201080454';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

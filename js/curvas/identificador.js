@@ -203,6 +203,24 @@ function diagrama(base, overlays, med, der, refRes = []) {
     const lbl = [med.rcIn ? etq('rcIn', 'al bast. int') : '', med.rcOut ? etq('rcOut', 'al bast. ext') : ''].filter(Boolean).join(' · ');
     g += tx([cx + 10, cy - 10], `cruce · ${lbl}`, 'start', 'id-t');
   }
+  // Radios desde el centro de giro: cinta interior, centro de la 1ª cadena (R de catálogo) y cinta exterior
+  {
+    const radios = [
+      // [radio, texto, clase, posición angular, punto de la etiqueta sobre la línea, lado]
+      [rTin, `r cinta int ${fmt(rTin)}`, 'id-radio', 0.12, 0.45, -1],
+      [base.R, `R ${fmt(base.R)}${base.origenR ? ` · ${base.origenR}` : ''}`, 'id-radio fuerte', 0.36, 0.8, 1],
+      [rTout, `r cinta ext ${fmt(rTout)}`, 'id-radio', 0.74, 0.55, 1],
+    ];
+    for (const [r, txt, cls, f, donde, lado] of radios) {
+      if (!(r > 0)) continue;
+      const th = a * f; const p = T(pt(r, th));
+      const [ux, uy] = unit(p[0] - cx, p[1] - cy);
+      const lab = T(pt(r * donde, th));
+      const nx = -uy * lado, ny = ux * lado; // a un lado de la línea
+      g += `<g class="${cls}"><line x1="${n1(cx)}" y1="${n1(cy)}" x2="${n1(p[0])}" y2="${n1(p[1])}"/><polygon points="${n1(p[0])},${n1(p[1])} ${n1(p[0] - ux * 9 + nx * 4)},${n1(p[1] - uy * 9 + ny * 4)} ${n1(p[0] - ux * 9 - nx * 4)},${n1(p[1] - uy * 9 - ny * 4)}"/>
+        ${tx([lab[0] + nx * 8, lab[1] + ny * 8 + 4], txt, nx > 0 ? 'start' : 'end', 'id-t id-rt')}</g>`;
+    }
+  }
   // Ángulo
   const ra = 40 / s; const [a0x, a0y] = T(pt(ra, 0)), [a1x, a1y] = T(pt(ra, a)), al = T(pt(ra + 22 / s, a / 2));
   g += `<path class="id-cota" d="M${n1(a0x)},${n1(a0y)}A40,40 0 0 1 ${n1(a1x)},${n1(a1y)}"/>${tx([al[0], al[1] + 4], `α ${Math.round(base.ang)}°${der.ang ? ` (medido ${der.ang.toFixed(1)}°)` : ''}`, 'start', 'id-t')}`;
@@ -316,7 +334,8 @@ function pintarRes(v, api) {
   const base = top ? { ...top.g } : { R: 500, B: 100, P: 85, W: mm('W') || 280, n: 1, L: 100, rIn: 450, rOut: 450 + (mm('W') || 280), a: Math.PI / 2, ang: 90, d: mm('dIn') ?? 50, t: mm('t') ?? 0 };
   if (num(E.ang)) { base.ang = num(E.ang); base.a = (base.ang * Math.PI) / 180; }
   base.d = mm('dIn') ?? base.d; base.t = mm('t') ?? base.t;
-  if (der.R) { base.R = der.R; base.rIn = der.R - base.B / 2; }
+  base.origenR = top ? `${grupos[0].nombres[0]}` : 'supuesto';
+  if (der.R) { base.R = der.R; base.rIn = der.R - base.B / 2; base.origenR = 'calculado de tus medidas'; }
   if (mm('W')) base.W = mm('W');
   base.rOut = base.rIn + base.W;
   if (der.ang && !num(E.ang)) { base.ang = der.ang; base.a = der.a; }
